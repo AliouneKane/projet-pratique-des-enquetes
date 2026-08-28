@@ -1,0 +1,652 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==================== PACKAGES ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{mathptmx}
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.2cm,bottom=3.0cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tocloft}
+\usepackage[hidelinks]{hyperref}
+
+% ==================== COULEURS ====================
+\definecolor{titleblue}{RGB}{0,0,225}
+\definecolor{subblue}{RGB}{21,45,175}
+\definecolor{darkboxblue}{RGB}{40,40,205}
+\definecolor{lightboxblue}{RGB}{213,236,250}
+\definecolor{lightboxborder}{RGB}{90,170,220}
+\definecolor{sourcegrey}{RGB}{60,60,60}
+\definecolor{tablehead}{RGB}{213,236,250}
+\definecolor{cyanword}{RGB}{0,204,255}
+
+% ==================== MISE EN PAGE GENERALE ====================
+\setstretch{1.12}
+\frenchspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ---- Bordure de page (pages de contenu) : via eso-pic, sans dépendance TikZ ----
+% NB : on utilise la version étoilée (*) pour que (0,0) soit bien le coin
+% bas-gauche physique de la page (sinon eso-pic décale l'origine d'1 pouce).
+\newcommand{\pageborder}{%
+  \put(\LenToUnit{1.15cm},\LenToUnit{1.15cm}){%
+    \textcolor{titleblue}{\linethickness{0.6pt}%
+      \framebox(\LenToUnit{\dimexpr\paperwidth-2.3cm\relax},\LenToUnit{\dimexpr\paperheight-2.3cm\relax}){}}%
+  }%
+}
+
+% ---- Pied de page : numéro de page ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\footskip}{1.05cm}
+
+% ==================== TITRES ====================
+% Bandeau bleu au-dessus du titre de section
+\newcommand{\topbar}{\noindent{\color{titleblue}\rule{\linewidth}{2.2pt}}\par\vspace{1.5mm}}
+
+\titleformat{\section}
+  {\centering\Large\bfseries\color{titleblue}}
+  {\thesection.}
+  {0.6em}
+  {}
+  [\vspace{2pt}{\color{titleblue}\titlerule[2.2pt]}\vspace{2.5mm}]
+\titlespacing*{\section}{0pt}{0pt}{0pt}
+
+\titleformat{\subsection}
+  {\bfseries\large\color{subblue}}
+  {\thesubsection}
+  {0.7em}
+  {}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+
+% ==================== LISTES A PUCE FLECHEE ====================
+\newlist{arrowlist}{itemize}{1}
+\setlist[arrowlist]{label=\textcolor{titleblue}{\ding{212}},leftmargin=1.6em,itemsep=2pt,topsep=2pt}
+
+% ==================== TABLE DES MATIERES ====================
+\renewcommand{\cftsecfont}{\bfseries\itshape}
+\renewcommand{\cftsecpagefont}{\bfseries\itshape}
+\renewcommand{\cftsubsecfont}{\bfseries}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setcounter{tocdepth}{2}
+% tocloft redéfinit \tableofcontents avec son propre titre (non centrable
+% proprement via \hfill). On le remplace par un \@starttoc nu et on imprime
+% nous-mêmes le même bandeau centré que les autres en-têtes du document.
+\renewcommand{\tableofcontents}{\@starttoc{toc}}
+
+% ==================== COMMANDES UTILES ====================
+\newcommand{\sourceline}[1]{\vspace{2pt}\noindent{\small\itshape\color{sourcegrey}Source : #1}\par}
+\newcommand{\sommaireline}[2]{\noindent\textbf{\textit{#1}}\dotfill\pageref{#2}\par\vspace{7pt}}
+\newcommand{\sommairechap}[2]{\noindent\hspace{1.4em}\textbf{#1}\dotfill\pageref{#2}\par\vspace{6pt}}
+
+% ---- Bloc "Chapitre N" (grand carré bleu + numéro, bandeau, titre) ----
+\newcommand{\chapterhead}[1]{%
+  \clearpage
+  \refstepcounter{section}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}%
+  \noindent\textcolor{cyanword}{\bfseries\large Chapitre}\par
+  \vspace{-3pt}
+  \noindent
+  \colorbox{darkboxblue}{\parbox[c][1.8cm][c]{2.4cm}{\centering\textcolor{white}{\fontsize{42}{42}\selectfont\bfseries \thesection}}}%
+  \hfill
+  \raisebox{-0.55cm}{\textcolor{titleblue}{\rule{\dimexpr\textwidth-2.7cm\relax}{2.2pt}}}\\[6pt]
+  \begin{center}
+  {\Large\bfseries\color{titleblue}Chapitre \thesection\ : #1}\par
+  \end{center}
+  \vspace{2pt}\noindent\textcolor{titleblue}{\titlerule[0.8pt]}\vspace{2.5mm}
+}
+
+\renewcommand{\arraystretch}{1.1}
+
+\begin{document}
+
+% ============================================================
+% PAGE DE GARDE
+% ============================================================
+% Bordure double (cadre bleu) de la page de garde : via eso-pic, sans dépendance TikZ
+\newcommand{\coverborder}{%
+  \put(\LenToUnit{0.55cm},\LenToUnit{0.55cm}){%
+    \textcolor{titleblue}{\linethickness{1.6pt}%
+      \framebox(\LenToUnit{\dimexpr\paperwidth-1.1cm\relax},\LenToUnit{\dimexpr\paperheight-1.1cm\relax}){}}%
+  }%
+  \put(\LenToUnit{0.7cm},\LenToUnit{0.7cm}){%
+    \textcolor{titleblue}{\linethickness{0.8pt}%
+      \framebox(\LenToUnit{\dimexpr\paperwidth-1.4cm\relax},\LenToUnit{\dimexpr\paperheight-1.4cm\relax}){}}%
+  }%
+}
+\AddToShipoutPictureBG*{\coverborder}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\newgeometry{top=1cm,bottom=1cm,left=1.9cm,right=1.9cm}
+
+\begin{center}
+\vspace*{0.2cm}
+{\Large République du Sénégal}\par
+\vspace{0.3cm}
+\includegraphics[height=2.6cm]{"logos/Sceau.jpeg"}\par
+\vspace{0.2cm}
+Un Peuple - un But - une Foi\par
+{\footnotesize *********************************}\par
+\vspace{0.3cm}
+MINISTERE DE L'ECONOMIE, DU PLAN ET DE LA COOPERATION\par
+{\footnotesize *********************************}\par
+\vspace{0.3cm}
+AGENCE NATIONALE DE LA STATISTIQUE ET DE LA DEMOGRAPHIE\par
+\includegraphics[height=2.3cm]{logos/ansd.png}\par
+{\footnotesize *********************************}\par
+\vspace{0.3cm}
+ECOLE NATIONALE DE LA STATISTIQUE ET DE L'ANALYSE ECONOMIQUE\\PIERRE NDIAYE\par
+(ENSAE-SENEGAL)\par
+\vspace{0.3cm}
+\includegraphics[height=2.2cm]{logos/ensae.png}\par
+
+\vspace{0.5cm}
+
+\fcolorbox{lightboxborder}{lightboxblue}{%
+  \parbox{0.68\textwidth}{\centering\color{darkboxblue}\large Pratique des Enquêtes (PE2)}%
+}\\[-2.4pt]
+\begin{tikzpicture}
+\node[fill=darkboxblue,draw=lightboxblue,line width=1.8pt,rounded corners=10pt,text=white,align=center,
+      inner sep=18pt,text width=0.82\textwidth]
+      {\Large\bfseries Enquête sur les pratiques physique et sportives};
+\end{tikzpicture}
+
+\vfill
+
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+{\color{subblue}Rédigé par :}\\[4pt]
+Alioune Abdou Salam KANE\\
+Dior MBENGUE\\[2pt]
+{\itshape Élèves Ingénieurs Statisticiens Économistes}
+\end{minipage}%
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+{\color{subblue}Sous la supervision de :}\\[4pt]
+M. Cheikh FALL\\[2pt]
+{\itshape Enseignant à l'ENSAE}
+\end{minipage}
+
+\vfill
+{\color{titleblue}Juillet 2026}
+\vspace*{0.3cm}
+\end{center}
+\restoregeometry
+\end{titlepage}
+
+% ============================================================
+% A partir d'ici : bordure + numérotation de page
+% ============================================================
+\ClearShipoutPictureBG
+\AddToShipoutPictureBG*{\pageborder}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================
+% SOMMAIRE
+% ============================================================
+\clearpage
+\topbar
+\section*{Sommaire}
+\addcontentsline{toc}{section}{Sommaire}
+
+\vspace{4mm}
+\sommaireline{Sommaire}{sec:sommaire}
+\sommairechap{1. Contexte et justification}{sec:contexte}
+\sommairechap{2. Objectifs de l'étude}{sec:objectifs}
+\sommairechap{3. Méthodologie détaillée}{sec:methodologie}
+\sommairechap{4. Élaboration d'un questionnaire}{sec:questionnaire}
+\sommairechap{5. Plateforme informatique de collecte}{sec:plateforme}
+\sommairechap{6. Plan de déploiement des équipes de terrain}{sec:deploiement}
+\sommairechap{7. Suivi de la collecte et contrôle qualité}{sec:suivi}
+\sommairechap{8. Plan d'analyse des indicateurs}{sec:analyse}
+\sommaireline{Conclusion}{sec:conclusion}
+\sommaireline{Références bibliographiques}{sec:references}
+\sommaireline{Table des matières}{sec:tdm}
+\label{sec:sommaire}
+
+% ============================================================
+% 1. CONTEXTE ET JUSTIFICATION
+% ============================================================
+\chapterhead{Contexte et justification}
+\label{sec:contexte}
+
+Du 31 octobre au 13 novembre 2026, le Sénégal accueillera la $4^{\text{e}}$ édition des Jeux Olympiques de la Jeunesse (JOJ) à Dakar, Diamniadio et Saly. C'est un événement historique : jamais une compétition olympique de cette ampleur ne s'était tenue sur le continent africain. Au-delà des performances sportives, le Comité International Olympique (CIO) y voit un vecteur de transformation sociale, porteur d'activité physique, d'éducation, d'inclusion (notamment des femmes et des personnes en situation de handicap) et d'un héritage durable en infrastructures.
+
+\textbf{Une nécessité d'évaluation préalable}
+
+Pour mesurer l'impact réel de cet événement, les autorités sénégalaises ont besoin d'un état des lieux précis des habitudes sportives de la jeunesse avant son lancement. Cette enquête de référence est indispensable : elle seule permettra d'évaluer objectivement l'effet des initiatives de promotion sportive, au-delà des simples impressions.
+
+\textbf{Le choix stratégique de la jeunesse (15--29 ans)}
+
+D'après le RGPH-5 (2023), le Sénégal compte 18 126 390 habitants et sa population est très jeune. Cibler en priorité les 15--29 ans s'impose donc naturellement : cette tranche d'âge est au cœur des actions de sensibilisation (volontariat, programmes scolaires, camps sportifs) et son comportement est le plus susceptible d'évoluer durablement.
+
+\textbf{Cadre académique du projet}
+
+Ce travail s'inscrit dans le cadre du projet \textit{Pratique des enquêtes (PE2)} de l'ENSAE Pierre NDIAYE. Il permet de mettre en application l'ensemble de la démarche d'enquête : définition des objectifs, plan de sondage, conception du questionnaire, gestion du terrain, plan d'analyse et maîtrise de la qualité des données.
+
+% ============================================================
+% 2. OBJECTIFS DE L'ETUDE
+% ============================================================
+\chapterhead{Objectifs de l'étude}
+\label{sec:objectifs}
+
+\subsection{Objectif principal}
+
+L'objectif principal de cette étude est de mesurer le niveau de pratique physique et sportive des jeunes de 15 à 29 ans au Sénégal et d'en identifier les déterminants, afin de constituer un état des lieux de référence (\textit{baseline}) avant les Jeux Olympiques de la Jeunesse (JOJ) Dakar 2026.
+
+\subsection{Objectifs spécifiques}
+
+Il s'agira plus précisément :
+
+\begin{arrowlist}
+\item \textbf{D'estimer le niveau de pratique} : évaluer la fréquence, l'intensité et les modalités de la pratique physique et sportive des 15--29 ans selon le sexe, la tranche d'âge et le milieu de résidence (région, urbain/rural).
+\item \textbf{D'identifier les facteurs explicatifs} : analyser les déterminants socio-économiques, culturels et infrastructurels qui favorisent ou freinent la pratique sportive des jeunes.
+\item \textbf{D'évaluer l'accès et l'inclusion} : mesurer l'accessibilité des infrastructures sportives et analyser les inégalités d'accès, notamment pour les jeunes femmes et les personnes en situation de handicap.
+\item \textbf{De servir de base d'évaluation d'impact} : établir les indicateurs clés qui permettront d'évaluer, après les JOJ 2026, l'effet des politiques publiques de promotion du sport et de mesurer l'héritage social de l'événement.
+\end{arrowlist}
+
+Les données produites serviront d'outil d'aide à la décision pour le Ministère en charge des Sports, le COJOJ Dakar 2026, l'ANSD, les collectivités territoriales, ainsi que les fédérations sportives et les partenaires techniques, pour planifier et suivre leurs actions.
+
+% ============================================================
+% 3. METHODOLOGIE DETAILLEE
+% ============================================================
+\chapterhead{Méthodologie détaillée}
+\label{sec:methodologie}
+
+\subsection{Type d'enquête}
+
+L'étude est une enquête quantitative transversale par sondage probabiliste, administrée en face-à-face auprès des ménages via un questionnaire électronique sur tablette (CAPI).
+
+Il s'agit d'une enquête de référence (\textit{baseline}), réalisée avant les JOJ Dakar 2026. Sa reconduction après l'événement, pour mesurer l'impact \textit{ex-post}, constitue une perspective ultérieure ; ce rapport se concentre uniquement sur cette première vague.
+
+\subsection{Population cible et champ de l'étude}
+
+\textbf{Champ géographique} : l'enquête couvre la totalité du territoire national (les 14 régions du Sénégal), avec une stratification par milieu de résidence (urbain/rural). Cette couverture nationale garantit l'évaluation des politiques publiques sportives au-delà des seuls sites hôtes de la compétition.
+
+\textbf{Population cible} : la population visée est constituée des jeunes de 15 à 29 ans résidant au sein des ménages ordinaires. Cette tranche d'âge, qui correspond à la structure démographique du pays, est aussi le public le plus directement concerné par l'héritage social des JOJ, ce qui permet en outre d'optimiser la précision et la durée de passation du questionnaire. La pratique régulière désigne la réalisation d'au moins une activité physique ou sportive par semaine. La collecte retient enfin deux périodes de référence : les 7 derniers jours pour la pratique récente (fréquence et intensité) et les 12 derniers mois pour l'engagement annuel et l'adhésion aux structures sportives.
+
+\subsection{Unités statistiques et base de sondage}
+
+Le schéma de sondage repose sur une structure hiérarchique à trois niveaux :
+
+\begin{arrowlist}
+\item \textbf{Unité primaire (UP)} : la Zone de Dénombrement (ZD), issue du découpage cartographique du RGPH-5 (2023), qui offre un découpage géographique exhaustif et récent du territoire national.
+\item \textbf{Unité secondaire (US)} : le ménage ordinaire résidant au sein des ZD tirées.
+\item \textbf{Unité d'observation (UO)} : l'individu éligible (15--29 ans). Lorsque le ménage compte plusieurs jeunes éligibles, l'application CAPI sélectionne automatiquement l'enquêté final grâce à l'algorithme de la table de Kish.
+\end{arrowlist}
+
+\subsection{Plan d'échantillonnage}
+
+L'étude adopte un plan de sondage probabiliste stratifié à deux degrés :
+
+\begin{arrowlist}
+\item \textbf{Stratification} : l'échantillon est stratifié de manière croisée selon les 14 régions administratives et le milieu de résidence (urbain/rural). Un suréchantillonnage (sur-allocation) est appliqué aux zones hôtes des JOJ (Dakar, Diamniadio, Saly) pour garantir une précision suffisante lors des analyses localisées.
+\item \textbf{Premier degré} : tirage des ZD au sein de chaque strate, avec une probabilité proportionnelle à leur taille (PPT), exprimée en nombre de ménages.
+\item \textbf{Second degré} : après un dénombrement/listage actualisé des ménages dans les ZD sélectionnées, un tirage systématique à probabilités égales retient les ménages. Un seul jeune éligible est ensuite sélectionné au hasard dans chaque ménage retenu.
+\end{arrowlist}
+
+\subsection{Taille de l'échantillon}
+
+La taille globale de l'échantillon est calculée à l'aide de la formule usuelle de Schwart/Cochran pour un sondage en grappes :
+
+\[
+n = \frac{z^{2} \cdot p(1-p) \cdot \text{DEFF}}{e^{2}}
+\]
+
+Avec les paramètres suivants :
+
+\begin{arrowlist}
+\item $z = 1{,}96$ : valeur correspondant à un niveau de confiance de 95 \% ;
+\item $p = 0{,}50$ : proportion conservatrice maximisant la variance en l'absence de données antérieures ;
+\item $\text{DEFF} = 2{,}00$ : effet de plan ajustant la perte de précision liée au sondage en grappes à deux degrés ;
+\item $e = 0{,}03$ : marge d'erreur tolérée fixée à 3 points de pourcentage.
+\end{arrowlist}
+
+L'application numérique donne théoriquement $n \approx 2\,134$ individus. Pour assurer une répartition régulière des grappes (nombre fixe de ménages par ZD), la taille finale est fixée à 2 160 ménages/jeunes, répartis comme suit :
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{8.5cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Paramètre} & \textbf{Choix retenu} \\
+\hline
+Zones de dénombrement & 180 ZD \\
+\hline
+Ménages par ZD & 12 ménages \\
+\hline
+Individu interrogé & 1 jeune de 15-29 ans par ménage éligible \\
+\hline
+Taille théorique & 180 $\times$ 12 = 2 160 jeunes \\
+\hline
+Non-réponse & Sur-tirage de ménages de remplacement et marge de revisite \\
+\hline
+\end{tabular}
+\end{center}
+\sourceline{Calcul des auteurs}
+
+\subsection{Pondération et redressement des données}
+
+Pour garantir la représentativité des résultats à l'échelle nationale, régionale et par milieu de résidence, un coefficient de pondération (poids final $W$) est attribué à chaque individu enquêté. Ce poids résulte du produit des probabilités d'inclusion aux différents degrés de tirage, ajusté par une correction de non-réponse :
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \textbf{Poids du $1^{\text{er}}$ degré ($w_1$)} : inverse de la probabilité de sélection de la ZD dans sa strate.
+\item \textbf{Poids du $2^{\text{e}}$ degré ($w_2$)} : inverse de la probabilité de tirage du ménage au sein de la ZD.
+\item \textbf{Poids de sélection de l'individu ($w_3$)} : inverse de la probabilité d'avoir choisi le jeune parmi l'ensemble des jeunes éligibles dénombrés dans le ménage.
+\item \textbf{Correction de la non-réponse ($f_{\text{NR}}$)} : ajustement par groupe de réponse homogène pour compenser les refus ou absences résiduels.
+\end{enumerate}
+
+Le poids brut $W^{*} = w_1 \times w_2 \times w_3 \times f_{\text{NR}}$ est ensuite normalisé pour ramener la somme des poids à l'effectif exact de l'échantillon collecté.
+
+\subsection{Organisation préparatoire et chronogramme d'exécution}
+
+Le déroulement du projet est structuré en 9 étapes clés échelonnées sur une durée globale estimée à environ 12 semaines :
+
+\begin{center}
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{8cm}|>{\centering\arraybackslash}p{3cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Étape} & \textbf{Activité} & \textbf{Durée indicative} \\
+\hline
+1 & Cadrage méthodologique & 1 semaine \\
+\hline
+2 & Élaboration des outils & 1 semaine \\
+\hline
+3 & Digitalisation (CAPI) & 1 semaine \\
+\hline
+4 & Sensibilisation administrative et communautaire & 1 semaine \\
+\hline
+5 & Recrutement et formation des équipes de terrain & 5 jours \\
+\hline
+6 & Enquête pilote & 1 semaine \\
+\hline
+7 & Collecte de terrain & 3 semaines \\
+\hline
+8 & Apurement, pondération, analyse & 2 semaines \\
+\hline
+9 & Rédaction et restitution du rapport & 1 semaine \\
+\hline
+\end{tabular}
+\end{center}
+\sourceline{planning indicatif établi par les auteurs à partir du TDR du Projet}
+
+% ============================================================
+% 4. ELABORATION D'UN QUESTIONNAIRE
+% ============================================================
+\chapterhead{Élaboration d'un questionnaire}
+\label{sec:questionnaire}
+
+Conformément aux principes vus en cours, le questionnaire est conçu pour rester court, limiter le fardeau de réponse et produire directement les indicateurs du plan d'analyse. Sa conception suit un processus itératif : formulation des objectifs et besoins d'information, consultation des utilisateurs potentiels, rédaction d'une version provisoire, examen interne, test auprès de répondants représentatifs, puis version finale. Il combine des questions fermées à réponse unique, des questions fermées à réponses multiples, des questions dichotomiques, une question de classement et une question à échelle d'évaluation, ainsi qu'une seule question ouverte courte, codée après collecte.
+
+Pour les répondants de 15 à 17 ans, l'enquêteur recueille d'abord l'accord d'un parent ou tuteur présent, puis l'assentiment du jeune ; les questions sensibles sont formulées simplement et sans jugement de valeur.
+
+{\scriptsize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{7.6cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Section et N°} & \textbf{Intitulé de la question / Indicateur} & \textbf{Modalités de réponse \& Consignes CAPI} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}\textbf{Section et N°} & \textbf{Intitulé de la question / Indicateur} & \textbf{Modalités de réponse \& Consignes CAPI} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION I : IDENTIFICATION ET ÉTHIQUE}} \\
+\hline
+I.1 & Consentement éclairé et assentiment du répondant & 1 Oui ; 2 Non $\rightarrow$ \textit{Fin immédiate de l'interview} \\
+\hline
+I.2 & Localisation géographique & Codes administratifs (Région, Commune) ; Milieu : 1 Urbain, 2 Rural \\
+\hline
+I.3 & Identifiants techniques de collecte & Numéro ZD, identifiant Ménage, code Enquêteur, horodatage automatisé \\
+\hline
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION II : CARACTÉRISTIQUES SOCIODÉMOGRAPHIQUES}} \\
+\hline
+II.1 & Sexe du répondant & 1 Masculin ; 2 Féminin \\
+\hline
+II.2 & Âge en années révolues & Valeur numérique entière (Contrainte de saisie : $15 \le \text{Âge} \le 29$) \\
+\hline
+II.3 & Niveau d'instruction le plus élevé atteint & 1 Aucun ; 2 Primaire ; 3 Moyen ; 4 Secondaire ; 5 Supérieur ; 6 Autre \\
+\hline
+II.4 & Situation d'activité principale actuelle & 1 Élève / Étudiant ; 2 En emploi ; 3 En recherche d'emploi ; 4 Inactif \\
+\hline
+II.5 & Limitation fonctionnelle durable (handicap) & 1 Oui ; 2 Non ; 8 Ne sait pas / Refuse \\
+\hline
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION III : PRATIQUE SPORTIVE ET HABITUDES}} \\
+\hline
+III.1 & Pratique d'une activité physique (7 derniers jours) & 1 Oui ; 2 Non $\rightarrow$ Passer directement à la question III.2 \\
+\hline
+III.2 & Participation à une activité organisée (12 derniers mois) & 1 Oui ; 2 Non \\
+\hline
+III.3 & Discipline ou activité principale pratiquée & Football, Lutte, Course/Marche, Fitness, Basket-ball, Danse, Autre \\
+\hline
+III.4 & Fréquence habituelle de pratique & 1 Jamais ; 2 $<1$ fois/sem ; 3 $1$ fois/sem ; 4 $2\text{--}3$ fois/sem ; 5 $\ge 4$ fois/sem \\
+\hline
+III.5 & Durée moyenne d'une séance & 1 $<30$ min ; 2 $30\text{--}59$ min ; 3 $1\text{h--}2\text{h}$ ; 4 $>2\text{h}$ \\
+\hline
+III.6 & Cadre principal de pratique & Seul(e), Entre ami(e)s, Club/Association, Établissement scolaire/univ., Compétition \\
+\hline
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION IV : FREINS, INFRASTRUCTURES ET SÉCURITÉ}} \\
+\hline
+IV.1 & Frein principal à une pratique plus régulière & Contrainte de temps, Coût financier, Éloignement, Insécurité, Normes sociales, Absence d'offre \\
+\hline
+IV.2 & Appréciation de l'accès aux infrastructures locales & 1 Très satisfaisant ; 2 Plutôt satisfaisant ; 3 Peu satisfaisant ; 4 Pas satisfaisant \\
+\hline
+IV.3 & Sentiment de sécurité sur les lieux de pratique & 1 Toujours en sécurité ; 2 Souvent ; 3 Rarement ; 4 Jamais \\
+\hline
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION V : PERCEPTION ET IMPACT DES JOJ DAKAR 2026}} \\
+\hline
+V.1 & Notoriété des JOJ Dakar 2026 & 1 Oui ; 2 Non $\rightarrow$ \textit{Fin du module E} \\
+\hline
+V.2 & Source principale d'information sur les JOJ & Télévision/Radio, Réseaux sociaux, Établissement scolaire, Cercle familial, Autre \\
+\hline
+V.3 & Exposition à une action de sensibilisation aux JOJ & 1 Oui ; 2 Non ; 8 Ne sait pas \\
+\hline
+V.4 & Hiérarchisation des facteurs de motivation & Classement ordinal (Infrastructures, Encadrement, Tarif réduit, Sécurité, Information) \\
+\hline
+\multicolumn{3}{|l|}{\cellcolor{lightboxblue}\textbf{SECTION VI : INCLUSION ET RECOMMANDATIONS}} \\
+\hline
+VI.1 & Égalité d'accès au sport pour les jeunes filles & 1 Tout à fait ; 2 Plutôt oui ; 3 Plutôt non ; 4 Pas du tout \\
+\hline
+VI.2 & Satisfaction de l'offre adaptée au handicap & 1 Très satisfait ; 2 Satisfait ; 3 Insatisfait ; 4 Très insatisfait \\
+\hline
+VI.3 & Recommandation prioritaire d'amélioration local & \textit{Champ texte ouvert court (Post-codage thématique a posteriori)} \\
+\hline
+\end{longtable}
+}
+\sourceline{questionnaire original des auteurs, construit à partir des objectifs spécifiques}
+
+% ============================================================
+% 5. PLATEFORME INFORMATIQUE DE COLLECTE
+% ============================================================
+\chapterhead{Plateforme informatique de collecte}
+\label{sec:plateforme}
+
+Le mode de collecte retenu est le CAPI, le questionnaire étant administré sur tablette ou smartphone. Contrairement à une collecte sous ODK, le choix se porte ici sur la solution Survey Solutions, également vue en cours, qui présente l'avantage d'intégrer nativement la gestion centralisée de l'échantillon et le suivi hiérarchique des équipes — deux fonctions particulièrement adaptées à une organisation pyramidale à quatre niveaux (bureau central, régional, superviseur, chef d'équipe).
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{10.3cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Composante} & \textbf{Rôle dans l'enquête} \\
+\hline
+Designer & Conception du questionnaire électronique : sauts, contraintes, validations, filtres. \\
+\hline
+Headquarters & Gestion centralisée de l'échantillon, affectation des zones aux équipes, remontée et export des données. \\
+\hline
+Supervisor & Gestion rapprochée de l'enquête au niveau régional : suivi de l'avancement, réaffectation des unités, contrôle qualité de premier niveau. \\
+\hline
+Interviewer & Application utilisée par les enquêteurs sur le terrain, y compris en mode hors connexion. \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Fonctionnalités de contrôle intégrées}
+
+\begin{arrowlist}
+\item Sauts logiques conditionnels ;
+\item Contraintes de validité et contrôles de plage ;
+\item Horodatage automatique des métadonnées d'interview ;
+\item Géolocalisation optionnelle au niveau de la zone, dans le respect de la confidentialité ;
+\item Mode hors-ligne et synchronisation ;
+\item Gestion des rôles et profils d'accès selon le niveau hiérarchique (enquêteur, chef d'équipe, superviseur, data manager).
+\end{arrowlist}
+
+Conformément aux normes éthiques de la statistique publique, la confidentialité est assurée par le chiffrement des flux, l'utilisation d'identifiants anonymes et la protection des accès par mot de passe. Le fichier final est entièrement anonymisé avant analyse, garantissant l'impossibilité de réidentifier les répondants.
+
+% ============================================================
+% 6. PLAN DE DEPLOIEMENT DES EQUIPES DE TERRAIN
+% ============================================================
+\chapterhead{Plan de déploiement des équipes de terrain}
+\label{sec:deploiement}
+
+Le déploiement repose sur une organisation pyramidale à quatre niveaux, chaque échelon rendant compte au niveau immédiatement supérieur. Sur le terrain, la collecte est assurée par des équipes types composées d'un chef d'équipe et de quatre enquêteurs ; les zones hôtes des JOJ (Dakar, Diamniadio, Saly) reçoivent un nombre d'équipes renforcé, en raison de la densité d'échantillonnage plus élevée qui leur est appliquée.
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{9.2cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Niveau} & \textbf{Responsabilités principales} \\
+\hline
+Bureau central (Dakar) & Pilote stratégique, validation globale \& arbitrage méthodologique \\
+\hline
+Chef de projet régional (14) & Budget et échéancier régional, distribution du matériel, liaison avec le bureau central. \\
+\hline
+Superviseur (zone) & Coordination multi-équipes, contrôles qualité \& rapports de mission \\
+\hline
+Chef d'équipe (terrain) & Répartition des ménages, vérification des questionnaires, appui technique aux enquêteurs, transmission des données. \\
+\hline
+Enquêteur (Collecte) & Listage, sélection des ménages et individus, administration du questionnaire, remontée quotidienne des données. \\
+\hline
+\end{tabular}
+\end{center}
+\sourceline{élaboration des auteurs}
+
+% ============================================================
+% 7. SUIVI DE LA COLLECTE ET CONTROLE QUALITE
+% ============================================================
+\chapterhead{Suivi de la collecte et contrôle qualité}
+\label{sec:suivi}
+
+Le suivi de la qualité s'articule autour de trois phases complémentaires :
+
+\subsection{Contrôle en amont (avant la collecte)}
+
+Cette phase comprend le test technique de l'application CAPI (Survey Solutions), la conduite d'une enquête pilote en zones urbaine et rurale, ainsi qu'une formation théorique et pratique des agents (mises en situation, maîtrise du manuel de terrain).
+
+\subsection{Supervision en cours d'exécution (pendant la collecte)}
+
+Un tableau de bord centralisé permet de suivre quotidiennement les indicateurs clés :
+
+\begin{arrowlist}
+\item \textbf{Productivité et délais} : nombre d'interviews par jour et détection des durées d'entretien anormalement courtes ou longues.
+\item \textbf{Cohérence des données} : détection automatique des incohérences (âge, statut, pratique sportive).
+\item \textbf{Suivi terrain} : taux de non-réponse et vérification du passage effectif dans les ZD via les synchronisations.
+\end{arrowlist}
+
+En complément, les superviseurs effectuent des vérifications imprévues et un contre-appel (ou contre-visite) sur environ 10 \% des ménages, afin de valider la réalité de l'enquête.
+
+\subsection{Traitement final et taux de réponse (après la collecte)}
+
+L'apurement permet d'éliminer les doublons, d'imputer ou corriger les valeurs aberrantes et de produire un journal d'apurement (\textit{audit trail}). La base finale est ensuite anonymisée pour archivage.
+
+Pour optimiser le taux de réponse, les enquêteurs adaptent leurs heures de passage aux disponibilités des jeunes (soirs et week-ends), effectuent jusqu'à 3 visites avant de déclarer une non-réponse, et appliquent le sur-tirage prévu en cas de refus persistant.
+
+% ============================================================
+% 8. PLAN D'ANALYSE DES INDICATEURS
+% ============================================================
+\chapterhead{Plan d'analyse des indicateurs}
+\label{sec:analyse}
+
+L'analyse reposera sur une démarche principalement descriptive, intégrant systématiquement les poids de sondage pour garantir la représentativité nationale. Tous les indicateurs seront désagrégés selon les variables de cadrage : sexe, tranche d'âge, milieu de résidence, région, niveau d'études, situation d'activité et handicap.
+
+\subsection{Indicateurs clés et dimensions d'analyse}
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{10cm}|}
+\hline
+\rowcolor{tablehead}\textbf{Dimension} & \textbf{Indicateurs principaux} \\
+\hline
+Pratique sportive & Taux de pratique récente (7 jours), taux annuel (12 mois), taux de pratique régulière et durée hebdomadaire moyenne. \\
+\hline
+Accès et freins & Proportions de jeunes confrontés à des freins financiers, à l'éloignement/manque d'infrastructures ou à l'insécurité. \\
+\hline
+Impact \& JOJ 2026 & Taux de notoriété des JOJ Dakar 2026 et taux d'exposition aux campagnes de sensibilisation. \\
+\hline
+Inclusion \& Équité & Ratio de pratique Filles/Garçons, écart Urbain/Rural et taux de satisfaction de l'offre pour les personnes en situation de handicap. \\
+\hline
+\end{tabular}
+\end{center}
+\sourceline{Construction des auteurs, alignée sur les objectifs spécifiques du projet.}
+
+\subsection{Analyses comparatives et modélisation explicative}
+
+\textbf{Analyses comparatives} : une double lecture croisée opposera, d'une part, les zones hôtes à forte exposition (Dakar, Diamniadio, Saly) au reste du pays et, d'autre part, le genre au milieu de résidence, afin de documenter les inégalités structurelles de départ.
+
+\textbf{Modélisation économétrique} : une régression logistique binaire sera par ailleurs estimée pour identifier les déterminants de la pratique régulière (probabilité de pratiquer régulièrement selon le sexe, le milieu, le niveau d'études, la connaissance des JOJ et les freins déclarés).
+
+\textbf{Perspective d'évaluation d'impact} : cette vague constitue la situation de référence (\textit{baseline}). Appliquer un protocole identique lors d'une seconde vague, après les JOJ, permettra de mesurer les gains réels imputables à l'événement.
+
+% ============================================================
+% 9. CONCLUSION
+% ============================================================
+\clearpage
+\topbar
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+\label{sec:conclusion}
+
+Ce dispositif méthodologique établit une situation de référence rigoureuse et représentative sur la pratique physique des jeunes Sénégalais de 15 à 29 ans, avant les JOJ Dakar 2026.
+
+Grâce à un échantillonnage probabiliste à deux degrés issu du RGPH-5 ($N \approx 2\,160$ jeunes), une collecte mobile sur Survey Solutions et des mécanismes stricts d'assurance qualité, cette démarche offre un bon compromis entre exigences statistiques et faisabilité opérationnelle. Les indicateurs ainsi produits serviront de socle décisionnel aux politiques publiques de jeunesse et de baromètre pour évaluer l'héritage des JOJ.
+
+% ============================================================
+% REFERENCES BIBLIOGRAPHIQUES
+% ============================================================
+\clearpage
+\topbar
+\section*{Références bibliographiques}
+\addcontentsline{toc}{section}{Références bibliographiques}
+\label{sec:references}
+
+\noindent [1] Comité International Olympique / Olympics.com, page officielle Dakar 2026 : dates, sites hôtes et actualités des JOJ Dakar 2026.
+\vspace{6pt}
+
+\noindent [2] Agence Nationale de la Statistique et de la Démographie (ANSD), RGPH-5 2023, données de population du Sénégal.
+\vspace{6pt}
+
+\noindent [3] Survey Solutions Documentation (World Bank), composantes Designer, Headquarters, Supervisor, Interviewer.
+
+% ============================================================
+% TABLE DES MATIERES
+% ============================================================
+\clearpage
+\topbar
+\begin{center}
+{\Large\bfseries\color{titleblue}Table des matières}
+\end{center}
+\vspace{2pt}\noindent\textcolor{titleblue}{\titlerule[2.2pt]}\vspace{2.5mm}
+\label{sec:tdm}
+\addcontentsline{toc}{section}{Table des matières}
+\tableofcontents
+
+\end{document}
